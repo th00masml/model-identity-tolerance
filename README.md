@@ -36,12 +36,23 @@ Zagrożenia:
 3. Kontrstanowiska: Halpern 2008, "Intransitivity and Vagueness"; Dzhafarov i Dzhafarov 2010.
 4. Kryterium może nie być sprawdzalne na opublikowanych danych, bo nikt nie porównuje sąsiednich poziomów ze sobą.
 
-Sformułowanie, które zostaje: twierdzenie "ten sam model" o zbiorze artefaktów jest dobrze określone przy ε dokładnie wtedy, gdy zbiór ma średnicę co najwyżej ε; każde inne rozstrzygnięcie wymaga niekanonicznej stypulacji punktu odniesienia albo podziału.
+Teza po lekturze Halperna i arXiv 2608.11225 (szczegóły: `notes/halpern_and_2608_11225.md`). Wcześniejsze sformułowanie przez średnicę zbioru miało wadę: "zbiór S to jeden model przy ε" jest zawsze dobrze określone. Zawieść może indywiduacja, czyli podział artefaktów na modele.
+
+1. Przy ustalonym reżimie (rozkład testów, pseudometryka, ε) relacja progowa jest przechodnia na zbiorze artefaktów dokładnie wtedy, gdy każda składowa spójna ma średnicę co najwyżej ε, czyli gdy istnieje jedyny podział na maksymalne zbiory o średnicy ε. To elementarny lemat.
+2. Gdy warunek zachodzi, sam reżim ustala "ten sam model". Przy ε = 0 zachodzi zawsze (Nixon, arXiv 2603.21399: iloraz kanoniczny).
+3. Gdy nie zachodzi, twierdzenie względem punktu odniesienia jest nadal dobrze określone, ale daje tylko ograniczenie 2ε między dwoma artefaktami, które oba przechodzą; liczenie modeli wymaga wyboru, którego reżim nie dokonuje.
+4. Werdykty na skończonej próbie dodają osobne pasmo niepewności wokół ε. To jest przypadek, który obejmuje Halpern; samego progu jego argument nie dotyka.
+5. Niekanoniczność ma dwa źródła: wybór klasy testów (zawsze) oraz ε > 0 (to psuje podział).
+
+Punkty 1 do 5 to wnioskowanie własne z lektury, nie wynik ze źródeł.
+
+Otwarte zarzuty: (a) praktyka ma uprzywilejowany punkt odniesienia (wydane wagi bazowe); (b) zależność od reprezentacji relatów; (c) pustość empiryczna, jeśli realne drabiny mają duży pierwszy krok i urwisko. O (c) rozstrzyga obliczenie odległości między sąsiednimi poziomami i powinno poprzedzić pisanie.
+
+Do przeczytania przed zgłoszeniem: Silk 2026 (Mind), Bonnay i Égré 2007 "Vagueness and Introspection", wersja czasopismowa Halperna (RSL 1(4), 530-547, DOI 10.1017/S1755020308090084) wraz z corrigendum z 2009.
 
 Niesprawdzone: Google Scholar, DBLP, ACM DL, OpenReview; arXiv 2608.11225; teksty OpenSSF, NIST, ISO; literatura o regresji modeli (Bansal, Yan, Milani Fard). Część klasycznych cytowań (Luce 1956, Zeeman 1962, Goodman 1951 i inne) podana z pamięci.
 
 ## Następne kroki
 
-1. Przeczytać Halperna 2008 i arXiv 2608.11225.
-2. Policzyć odległości między sąsiednimi poziomami kwantyzacji na małym modelu, żeby sprawdzić, czy przesłanka sorytu w ogóle zachodzi.
-3. Wybrać formalizm i naszkicować definicje.
+1. Policzyć odległości między sąsiednimi poziomami kwantyzacji na małym modelu, żeby sprawdzić, czy przesłanka sorytu w ogóle zachodzi.
+2. Wybrać formalizm i naszkicować definicje.
