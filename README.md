@@ -1,5 +1,7 @@
 # Model identity as a tolerance relation
 
+**Status: closed on 3 December 2026 as a negative result.** The original thesis did not survive measurement. A quantization ladder is not a sorites, and the failure of interchangeability inside the class accepted relative to the base weights is real but small: κ_b peaks at 1.2 to 1.3 across three model sizes (Qwen2.5 0.5B, 3B, 7B), four test sets and three measures, and on 1000 ARC items it cannot be established at bootstrap probability 0.95. What the data do show is that quantizations behave like nearly independent perturbations of the base, d(x,y) ≤ sqrt(d(x,b)² + d(y,b)²), so a base-anchored test at ε bounds mutual distance by about √2·ε. Not tested: fine-tunes and merges, other model families, same-level files from different publishers. Summary: `notes/pairwise_distances_qwen7b_and_synthesis.md`. The code in `experiments/` runs as documented. The rest of this file is kept as the record of the project.
+
 A theoretical project (logic, philosophy of language) on when two language-model artifacts are "the same model".
 
 ## Working thesis
