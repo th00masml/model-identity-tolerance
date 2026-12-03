@@ -17,21 +17,31 @@ Zebrany w repozytorium th00masml/NLTK, branch `th00masml/cool-edison-ipfnpt` (ra
 - Karty modeli różnych dostawców podają sprzeczne wyniki dla tego samego modelu.
 - Backend i wersja runtime'u zmieniają zachowanie przy tych samych wagach: arXiv 2605.19537, 2608.04714.
 
-## Stan sprawdzenia nowości
+## Stan sprawdzenia nowości (3 grudnia 2026)
 
-Jedno wyszukiwanie w jednym indeksie (alphaXiv, 3 grudnia 2026). Nie znaleziono pracy o nieprzechodniości ani sorycie w kontekście kwantyzacji. To słaby dowód.
+Werdykt: częściowo uprzedzone. Żadne znalezione źródło nie stwierdza, że ε-nieodróżnialność artefaktów modelu jest relacją tolerancji ani że drabina kwantyzacji jest sorytem. Większość elementów otoczenia już istnieje. Szczegóły i log wyszukiwań: `notes/neighbour_fulltext.md`, `notes/philosophy_prior_art.md`.
 
-Do przeczytania w całości przed dalszą pracą:
+Prace, wobec których trzeba się ustawić:
 
-- "A Category Theory Account of AI Identity", arXiv 2607.00220 (najbliższy sąsiad; znany tylko abstrakt).
-- "Bounded Behavioral Indistinguishability for Black-Box LLM Distillation", arXiv 2605.30448.
-- "Behavioral Capacity Certificates for Quantized Language Models", arXiv 2609.37887.
-- "TopoQuant", arXiv 2611.00631.
+- Ferrario: arXiv 2607.00220 (przeczytane w całości), FAccT 2025 (arXiv 2506.03233), arXiv 2605.23922 o EU AI Act. Tożsamość jako relacja równoważności przez stypulowaną funkcję poziomów; autor sam opisuje koszt ("flicker in and out of existence").
+- Hasan, arXiv 2605.30448: definicja (ε, q, t, A)-nieodróżnialności, bez badania własności relacji.
+- Jones, Ladyman, Nefdt, "Counting (on) large language models", PhilSci-Archive 27985.
+- Rababah i in., arXiv 2607.08734 i TopoQuant 2611.00631: dane Q8 do Q2, każdy poziom porównany tylko z bazą.
+- Xiang i Shao, arXiv 2202.01214: przybliżona bisymulacja dla skompresowanych sieci.
 
-Nieprzeszukane: PhilPapers, Synthese, Minds and Machines, Journal of Philosophical Logic.
+Zagrożenia:
+
+1. Matematyka jest elementarna (nierówność trójkąta). Wkładem muszą być konsekwencje i kryterium.
+2. Przesłanka sorytu może być fałszywa na danych: krok baza do Q8_0 bywa już duży (Llama-3.2-3B, ARC 0,741 do 0,628), a poniżej 4 bitów jest urwisko. Łańcuch jest sorytem tylko dla niektórych metryk i ε.
+3. Kontrstanowiska: Halpern 2008, "Intransitivity and Vagueness"; Dzhafarov i Dzhafarov 2010.
+4. Kryterium może nie być sprawdzalne na opublikowanych danych, bo nikt nie porównuje sąsiednich poziomów ze sobą.
+
+Sformułowanie, które zostaje: twierdzenie "ten sam model" o zbiorze artefaktów jest dobrze określone przy ε dokładnie wtedy, gdy zbiór ma średnicę co najwyżej ε; każde inne rozstrzygnięcie wymaga niekanonicznej stypulacji punktu odniesienia albo podziału.
+
+Niesprawdzone: Google Scholar, DBLP, ACM DL, OpenReview; arXiv 2608.11225; teksty OpenSSF, NIST, ISO; literatura o regresji modeli (Bansal, Yan, Milani Fard). Część klasycznych cytowań (Luce 1956, Zeeman 1962, Goodman 1951 i inne) podana z pamięci.
 
 ## Następne kroki
 
-1. Pełna lektura czterech prac powyżej i przeszukanie baz filozoficznych.
-2. Wybór formalizmu i szkic definicji.
-3. Zebranie opublikowanych danych liczbowych o parach sąsiednich poziomów kwantyzacji jako ilustracji.
+1. Przeczytać Halperna 2008 i arXiv 2608.11225.
+2. Policzyć odległości między sąsiednimi poziomami kwantyzacji na małym modelu, żeby sprawdzić, czy przesłanka sorytu w ogóle zachodzi.
+3. Wybrać formalizm i naszkicować definicje.
