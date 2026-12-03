@@ -56,3 +56,7 @@ Niesprawdzone: Google Scholar, DBLP, ACM DL, OpenReview; arXiv 2608.11225; tekst
 
 1. Zrobione (3 grudnia 2026): odległości między poziomami kwantyzacji Qwen2.5-0.5B, zob. `notes/pairwise_distances_qwen05b.md`. Soryt nie zachodzi, drabina jest gwiazdą wokół fp16; nieprzechodniość występuje na ponad połowie zakresu ε i pochodzi od par rodzeństwa. Do powtórzenia na większym modelu z plikami poniżej 4 bitów na wagę i na tekście innym niż angielska Wikipedia.
 2. Wybrać formalizm i naszkicować definicje.
+
+## Użycie AI
+
+W projekcie korzystam z asystenta AI (Claude, Anthropic). Służył do przeszukiwania i streszczania literatury, do pisania i poprawiania kodu, do uruchamiania eksperymentów oraz do redagowania notatek; w rozmowie z nim powstawały też kolejne sformułowania tezy. Kierunek pracy, wybór tematu, decyzje o tym, co przyjąć, a co odrzucić, oraz odpowiedzialność za treść są moje. Zaplecze z logiki matematycznej, semantyki i filozofii języka, na którym praca się opiera, jest moje. Wszystko, co pochodzi z AI, traktuję jako materiał do sprawdzenia: cytowania oznaczone jako niesprawdzone pozostają takie, dopóki nie zweryfikuję ich w źródle.
