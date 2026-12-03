@@ -36,7 +36,7 @@ Pierwszy krok nie jest zerowy. fp16 do q8_0 to TV 0,026 i 3,4% pozycji z innym a
 
 ## Co to znaczy dla tezy
 
-Punkt 3 tezy (twierdzenia względem bazy dają tylko ograniczenie 2ε, a liczenie modeli wymaga dodatkowego wyboru) ma pokrycie empiryczne: przy ε = 0,10 pliki q8_0, q6_k, q5_k_m, q5_0 i q4_k_m są wszystkie „tym samym modelem co fp16”, a q5_k_m nie jest tym samym modelem co q5_0 ani q4_k_m. Retoryka sorytu („mały krok za małym krokiem”) jest natomiast fałszywa dla tej drabiny i trzeba ją zastąpić obrazem gwiazdy. To zmienia też rolę obiekcji o uprzywilejowanej bazie: w gwieździe baza jest naturalnym środkiem, więc praca musi powiedzieć, co tracimy, przyjmując tożsamość jako „ε od bazy”. Odpowiedź z danych: tracimy symetrię między pochodnymi, bo dwa pliki zaakceptowane względem bazy nie są wzajemnie zamienne.
+Punkt 3 tezy (twierdzenia względem bazy dają tylko ograniczenie 2ε, a liczenie modeli wymaga dodatkowego wyboru) ma pokrycie empiryczne: przy ε = 0,10 pliki q8_0, q6_k, q5_k_m, q5_0 i q4_k_m są wszystkie „tym samym modelem co fp16”, a q5_k_m nie jest tym samym modelem co q5_0 ani q4_k_m. Retoryka sorytu („mały krok za małym krokiem”) jest natomiast fałszywa dla tej drabiny i trzeba ją zastąpić obrazem gwiazdy. To zmienia też rolę obiekcji o uprzywilejowanej bazie: w gwieździe baza jest naturalnym środkiem, więc praca musi powiedzieć, co tracimy, przyjmując tożsamość jako „ε od bazy”. Odpowiedź z danych: definicja zakotwiczona w bazie ratuje klasyfikację względem wzorca, ale nie zamienność wewnątrz klasy; tracimy niezależność od reprezentanta i kanoniczną indywiduację bez wskazanego centrum.
 
 ## Ograniczenia
 

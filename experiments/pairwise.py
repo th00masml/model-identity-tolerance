@@ -1,76 +1,45 @@
-"""Pairwise distances between quantisation levels and transitivity of the threshold relation.
+"""Per-unit pairwise distances between quantisation levels.
 
-Usage: pairwise.py PROBS_DIR OUT_JSON
-Distances per position, then averaged: total variation, Jensen-Shannon (bits),
-top-1 disagreement. Bootstrap over text chunks gives 95% intervals.
+Usage: pairwise.py probs PROBS_DIR OUT.npz LEVEL1,LEVEL2,... N_CHUNKS
+       pairwise.py labels LABELS_DIR OUT.npz LEVEL1,LEVEL2,...
+"probs": per chunk of text, mean total variation, mean Jensen-Shannon (bits) and
+top-1 disagreement of next-token distributions. "labels": per benchmark item,
+1 if the two files give different answers (d_err), plus |acc difference| inputs.
+Output arrays have shape [n_levels, n_levels, n_units]; analysis is in kappa.py.
 """
-import sys, json, itertools, numpy as np
+import sys, numpy as np
 
-d, out = sys.argv[1:3]
-L = ["fp16", "q8_0", "q6_k", "q5_k_m", "q5_0", "q4_k_m", "q4_0", "q3_k_m", "q2_k"]
-P = {q: np.load(f"{d}/{q}.npy", mmap_mode="r") for q in L}
-n = P["fp16"].shape[0]; n_chunks = 32; per = n // n_chunks
-B = 256
-pos = {}  # (a,b) -> dict of per-position arrays
-for a, b in itertools.combinations(L, 2):
-    tv = np.empty(n); js = np.empty(n); t1 = np.empty(n)
-    for s in range(0, n, B):
-        la = np.asarray(P[a][s:s+B], dtype=np.float64); lb = np.asarray(P[b][s:s+B], dtype=np.float64)
-        pa, pb = np.exp(la), np.exp(lb); m = 0.5 * (pa + pb); lm = np.log(m + 1e-300)
-        tv[s:s+B] = 0.5 * np.abs(pa - pb).sum(1)
-        js[s:s+B] = (0.5 * (pa * (la - lm)).sum(1) + 0.5 * (pb * (lb - lm)).sum(1)) / np.log(2)
-        t1[s:s+B] = (la.argmax(1) != lb.argmax(1))
-    pos[(a, b)] = {"tv": tv, "js": np.clip(js, 0, None), "top1": t1}
-    print(a, b, round(tv.mean(), 4), round(js.mean(), 5), round(t1.mean(), 4), flush=True)
+mode, d, out, levels = sys.argv[1:5]
+L = levels.split(","); k = len(L)
 
-def matrix(metric, f=np.mean, idx=None):
-    M = np.zeros((len(L), len(L)))
-    for (a, b), v in pos.items():
-        x = v[metric] if idx is None else v[metric][idx]
-        M[L.index(a), L.index(b)] = M[L.index(b), L.index(a)] = f(x)
-    return M
+if mode == "labels":
+    lab = np.array([np.load(f"{d}/{q}.npy") for q in L])
+    gold = np.load(f"{d}/{L[0]}.gold.npy")
+    err = (lab[:, None, :] != lab[None, :, :]).astype(np.float32)
+    np.savez(out, levels=L, err=err, correct=(lab == gold[None]).astype(np.float32))
+    sys.exit()
 
-def transitive(M, eps):
-    R = M <= eps
-    return bool(((R.astype(int) @ R.astype(int) > 0) <= R).all())
+n_chunks = int(sys.argv[5])
+def load(q):
+    lp = np.load(f"{d}/{q}.npy"); p = np.exp(lp)
+    return p, -np.einsum("ij,ij->i", p, lp, dtype=np.float64), p.argmax(1)
 
-def intransitive_ranges(M):
-    """Union of half-open intervals [lo, hi) of eps where some triple a~b, b~c, not a~c exists."""
-    iv = []
-    for a, b, c in itertools.permutations(range(len(L)), 3):
-        lo, hi = max(M[a, b], M[b, c]), M[a, c]
-        if lo < hi: iv.append((lo, hi))
-    iv.sort(); merged = []
-    for lo, hi in iv:
-        if merged and lo <= merged[-1][1]: merged[-1][1] = max(merged[-1][1], hi)
-        else: merged.append([lo, hi])
-    return merged
-
-res = {"levels": L, "positions": n, "metrics": {}}
-rng = np.random.default_rng(0)
-for metric in ["tv", "js", "top1"]:
-    M = matrix(metric)
-    boots = []
-    for _ in range(1000):
-        ch = rng.integers(0, n_chunks, n_chunks)
-        idx = (ch[:, None] * per + np.arange(per)[None]).reshape(-1)
-        boots.append(matrix(metric, idx=idx))
-    boots = np.array(boots)
-    off = M[np.triu_indices(len(L), 1)]
-    rngs = intransitive_ranges(M)
-    covered = sum(hi - lo for lo, hi in rngs)
-    # share of bootstrap resamples in which a given eps is intransitive, on a grid
-    grid = np.linspace(0, off.max(), 201)
-    share = [float(np.mean([not transitive(Bm, e) for Bm in boots[:200]])) for e in grid]
-    res["metrics"][metric] = {
-        "matrix": M.round(6).tolist(),
-        "ci_lo": np.percentile(boots, 2.5, 0).round(6).tolist(),
-        "ci_hi": np.percentile(boots, 97.5, 0).round(6).tolist(),
-        "min_dist": float(off.min()), "max_dist": float(off.max()),
-        "intransitive_eps_ranges": [[float(lo), float(hi)] for lo, hi in rngs],
-        "share_of_[min,max)_intransitive": float(covered / (off.max() - 0)),
-        "grid": grid.tolist(), "bootstrap_share_intransitive": share,
-    }
-    # worst case over positions (sup distance) for tv
-res["metrics"]["tv_p99"] = {"matrix": matrix("tv", lambda x: np.percentile(x, 99)).round(6).tolist()}
-json.dump(res, open(out, "w"), indent=1)
+n = np.load(f"{d}/{L[0]}.npy", mmap_mode="r").shape[0]; per = n // n_chunks; B = 512
+res = {m: np.zeros((k, k, n_chunks), dtype=np.float32) for m in ["tv", "js", "top1"]}
+for i, a in enumerate(L[:-1]):
+    pa, Ha, ta = load(a)
+    for j in range(i + 1, k):
+        pb, Hb, tb = load(L[j])
+        tv = np.empty(n); Hm = np.empty(n)
+        for s in range(0, n, B):
+            x, y = pa[s:s+B], pb[s:s+B]
+            tv[s:s+B] = 0.5 * np.abs(x - y).sum(1, dtype=np.float64)
+            m = 0.5 * (x + y)
+            Hm[s:s+B] = -(m * np.log(m + 1e-45)).sum(1, dtype=np.float64)
+        js = np.clip((Hm - 0.5 * (Ha + Hb)) / np.log(2), 0, None)  # JS = H(m) - (H(a)+H(b))/2
+        for name, v in [("tv", tv), ("js", js), ("top1", (ta != tb).astype(float))]:
+            c = v.reshape(n_chunks, per).mean(1)
+            res[name][i, j] = res[name][j, i] = c
+        print(a, L[j], round(float(tv.mean()), 4), round(float(js.mean()), 5), round(float((ta != tb).mean()), 4), flush=True)
+        del pb
+np.savez(out, levels=L, **res)

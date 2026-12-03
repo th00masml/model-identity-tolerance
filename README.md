@@ -1,5 +1,7 @@
 # Model identity as a tolerance relation
 
+**Status: closed on 3 December 2026 as a negative result.** The original thesis did not survive measurement. A quantization ladder is not a sorites, and the failure of interchangeability inside the class accepted relative to the base weights is real but small: κ_b peaks at 1.2 to 1.3 across three model sizes (Qwen2.5 0.5B, 3B, 7B), four test sets and three measures, and on 1000 ARC items it cannot be established at bootstrap probability 0.95. What the data do show is that quantizations behave like nearly independent perturbations of the base, d(x,y) ≤ sqrt(d(x,b)² + d(y,b)²), so a base-anchored test at ε bounds mutual distance by about √2·ε. Not tested: fine-tunes and merges, other model families, same-level files from different publishers. Summary: `notes/pairwise_distances_qwen7b_and_synthesis.md`. The code in `experiments/` runs as documented. The rest of this file is kept as the record of the project.
+
 A theoretical project (logic, philosophy of language) on when two language-model artifacts are "the same model".
 
 ## Working thesis
@@ -55,7 +57,9 @@ Not checked: Google Scholar, DBLP, ACM DL, OpenReview; OpenSSF, NIST and ISO tex
 ## Next steps
 
 1. Done (3 December 2026): distances between quantization levels of Qwen2.5-0.5B, see `notes/pairwise_distances_qwen05b.md`. The sorites does not hold; the ladder is a star around fp16. Transitivity fails on more than half of the ε range, and the failures come from sibling pairs. To be repeated on a larger model with files below 4 bits per weight and on text other than English Wikipedia.
-2. Choose the formalism and sketch the definitions.
+2. Done (3 December 2026): Qwen2.5-3B, 13 files down to 2.96 bits per weight, on WikiText-2, Polish reviews, Python code and ARC-Challenge; see `notes/pairwise_distances_qwen3b.md`. On next-token distributions the star is close to ultrametric and κ_b stays below about 1.3. On per-item answers (ARC, 200 items) κ_b reaches 1.7, but the sample is too small for a bootstrap verdict. Files with identical accuracy differ on up to 8.5% of items. Distance to the base depends strongly on the test language.
+3. Done (3 December 2026): Qwen2.5-7B on GPU, 1000 ARC items; see `notes/pairwise_distances_qwen7b_and_synthesis.md`. Across three model sizes, four test sets and three measures, κ_b peaks at 1.2 to 1.3. The task metric has the same geometry as the distributional ones; the larger effects seen at 3B (κ_b = 1.7 on 200 items, collapse of K-quants on Polish) did not replicate. The stable regularity is d(x,y) ≤ sqrt(d(x,b)² + d(y,b)²): quantizations behave like nearly independent perturbations of the base, so κ_b is bounded by √2 in practice. The claim that base-anchored identity fails interchangeability is true qualitatively and weak quantitatively.
+4. Choose the formalism and sketch the definitions. Two statistics: κ_b(ε) for interchangeability inside the class accepted relative to the base, κ(ε) for whether the regime alone fixes a partition.
 
 ## Use of AI
 
