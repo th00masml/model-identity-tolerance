@@ -37,3 +37,24 @@ Zjawisko jest realne i stabilne w bootstrapie, ale małe: naruszenia zamiennośc
 ## Ograniczenia
 
 Jedna rodzina modeli, jeden tekst w tym pliku, CPU. Siatka ε zaczyna się tuż poniżej najmniejszej odległości, więc udziały procentowe zależą od jej zakresu.
+
+## Uzupełnienie: polski tekst, kod, ARC-Challenge
+
+Wyniki: `results/qwen2.5-3b_polemo2_pl.json`, `_humaneval_code.json`, `_arc.json`. Teksty po 16 fragmentów (2048 pozycji), ARC 200 pytań zero-shot.
+
+| zbiór, miara | max stosunek rodzeństwa | max κ_b | max κ | siatka z κ_b>1 (punktowo) | z P(κ_b>1) ≥ 0,95 | z P(κ>1) ≥ 0,95 |
+|---|---|---|---|---|---|---|
+| WikiText-2, TV | 1,21 | 1,20 | 1,27 | 57% | 35% | 39% |
+| PolEmo2 (pl), TV | 1,22 | 1,21 | 1,24 | 42% | 19% | 26% |
+| HumanEval (kod), TV | 1,27 | 1,26 | 1,50 | 53% | 6% | 17% |
+| ARC, d_err | 2,00 | 1,70 | 1,70 | 78% | 0% | 33% |
+
+Na trzech tekstach obraz jest ten sam: prawie ultrametryczna gwiazda, κ_b do około 1,2 do 1,3.
+
+Na decyzjach jednostkowych naruszenie jest większe. d_err do bazy: Q8_0 0,010; Q6_K 0,010; Q5_K_M 0,025; Q4_K_M 0,045; IQ4_XS 0,060; Q4_0 0,085; IQ3_M 0,095; IQ3_XS 0,115; Q3_K_M 0,135; Q3_K_S 0,165; Q2_K 0,230; IQ2_M 0,230. κ_b sięga 1,70 i punktowo przekracza 1 na 78% siatki. Przykłady: Q2_K i IQ2_M różnią się od bazy na 23% pytań każdy, a od siebie na 32%; przy ε = 0,098 klasa A_b ma 8 plików i κ_b = 1,37.
+
+Tego wyniku nie można jeszcze twierdzić: przy 200 pytaniach P(κ_b>1) nigdy nie osiąga 0,95 (maksymalnie około 0,9). Globalne P(κ>1) ≥ 0,95 zachodzi na 33% siatki. Stosunek 2,00 dla pary Q8_0 i Q6_K to 2 i 2 pytania wobec 4, czyli szum. Potrzebna jest większa próba (przebieg 7B ma 1000 pytań).
+
+Trafność ukrywa niezgodność. f16, Q8_0, Q4_K_M i Q4_0 mają tę samą trafność 0,855, a Q4_0 odpowiada inaczej niż f16 na 8,5% pytań i Q4_K_M na 4,5%. To jest przypadek "ten sam wynik zagregowany, inne decyzje jednostkowe".
+
+Na polskim tekście kwantyzacje K z trzech bitów się załamują: Q3_K_M ma TV 0,559 do bazy, Q3_K_S 0,583, podczas gdy Q2_K ma 0,424, a IQ3_M 0,255. Na angielskim Q3_K_M miało 0,244. Odległość od bazy zależy więc silnie od rozkładu testów, a kolejność plików zmienia się między językami; reżim z ε ustalonym na angielskim tekście zalicza do klasy bazy pliki, które na polskim są od niej dalej niż Q2_K.

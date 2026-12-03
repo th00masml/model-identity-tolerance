@@ -55,7 +55,7 @@ Not checked: Google Scholar, DBLP, ACM DL, OpenReview; OpenSSF, NIST and ISO tex
 ## Next steps
 
 1. Done (3 December 2026): distances between quantization levels of Qwen2.5-0.5B, see `notes/pairwise_distances_qwen05b.md`. The sorites does not hold; the ladder is a star around fp16. Transitivity fails on more than half of the ε range, and the failures come from sibling pairs. To be repeated on a larger model with files below 4 bits per weight and on text other than English Wikipedia.
-2. Done for WikiText-2 (3 December 2026): Qwen2.5-3B, 13 files down to 2.96 bits per weight, see `notes/pairwise_distances_qwen3b.md`. The star is confirmed and is close to ultrametric; κ_b exceeds 1 with bootstrap probability at least 0.95 on about a third of the ε grid, but never by more than about 20 to 40%. Polish text, code and ARC-Challenge (per-item disagreement) are running.
+2. Done (3 December 2026): Qwen2.5-3B, 13 files down to 2.96 bits per weight, on WikiText-2, Polish reviews, Python code and ARC-Challenge; see `notes/pairwise_distances_qwen3b.md`. On next-token distributions the star is close to ultrametric and κ_b stays below about 1.3. On per-item answers (ARC, 200 items) κ_b reaches 1.7, but the sample is too small for a bootstrap verdict. Files with identical accuracy differ on up to 8.5% of items. Distance to the base depends strongly on the test language.
 3. Run a 7B ladder on GPU with `experiments/run_ladder.py` (see `experiments/README.md`).
 4. Choose the formalism and sketch the definitions. Two statistics: κ_b(ε) for interchangeability inside the class accepted relative to the base, κ(ε) for whether the regime alone fixes a partition.
 
