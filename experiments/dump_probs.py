@@ -6,15 +6,17 @@ Every model sees the same token ids (tokenised once with the model's own
 vocabulary, which is identical across one publisher's quantisation ladder).
 Output: float32 array [n_chunks * (chunk_len - 1), n_vocab] of log-probs.
 """
-import sys, numpy as np, pyarrow.parquet as pq
+import os, sys, numpy as np, pyarrow.parquet as pq
 from llama_cpp import Llama
+
+GPU = int(os.environ.get("GPU_LAYERS", "0"))  # -1 puts every layer on the GPU
 
 model, parquet, out = sys.argv[1:4]
 n_chunks = int(sys.argv[4]) if len(sys.argv) > 4 else 16
 chunk_len = int(sys.argv[5]) if len(sys.argv) > 5 else 129
 
 text = "\n".join(t for t in pq.read_table(parquet)["text"].to_pylist() if t.strip())
-llm = Llama(model_path=model, n_ctx=chunk_len + 8, logits_all=True, verbose=False, n_threads=4, seed=0)
+llm = Llama(model_path=model, n_ctx=chunk_len + 8, logits_all=True, verbose=False, n_threads=os.cpu_count() if GPU == 0 else 4, n_gpu_layers=GPU, seed=0)
 toks = llm.tokenize(text.encode("utf-8"), add_bos=False)
 # chunks spread evenly over the test set
 stride = (len(toks) - chunk_len) // n_chunks
