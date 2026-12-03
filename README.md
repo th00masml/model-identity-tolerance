@@ -8,6 +8,8 @@ Quantized files behave like nearly independent perturbations of the base model. 
 
 d(x, y) ≤ sqrt(d(x, b)² + d(y, b)²)
 
+![d(x,y) against the Pythagorean sum, three model sizes](figures/pythagoras_wikitext2.png)
+
 The ratio of the left side to the right side, over all non-base pairs:
 
 | model | test set | measure | median | min | max |
@@ -22,11 +24,21 @@ The ratio of the left side to the right side, over all non-base pairs:
 | 7B | ARC-Challenge, 1000 items | answer disagreement | 0.97 | 0.74 | 1.12 |
 | 3B | ARC-Challenge, 200 items | answer disagreement | 0.96 | 0.63 | 1.41 |
 
+![Distance to base by level and Pythagorean ratio for 0.5B, 3B and 7B](figures/sizes_wikitext2.png)
+
 Three consequences follow.
 
 1. A test that accepts files within ε of the base bounds their mutual distance by about √2·ε, against 2ε from the triangle inequality. The observed worst case is 1.2 to 1.3 times ε, in every model, test set and measure.
 2. The median below 1 means the errors are positively correlated. The correlation is strongest inside one quantization scheme: the minima (0.46 to 0.74) are pairs such as Q3_K_M and Q3_K_S, which are closer to each other than either is to the base.
 3. The distance matrix looks almost ultrametric, d(x, y) ≈ max(d(x, b), d(y, b)), because the Pythagorean sum is dominated by the larger term whenever the two distances differ.
+
+The full distance matrix for 7B on WikiText-2 (consequence 3):
+
+![Pairwise total variation between all 13 files of Qwen2.5-7B](figures/heatmap_7b_wikitext2.png)
+
+The acceptance test as a function of ε (consequence 1), with bootstrap intervals:
+
+![kappa_b against epsilon for 3B and 7B on four test sets](figures/kappa_b_curves.png)
 
 Smaller findings from the same data:
 
@@ -45,6 +57,8 @@ For each model, every file of one quantization ladder (9 files for 0.5B, 13 for 
 - Uncertainty: bootstrap over text chunks or items, recomputing the whole distance matrix in each replicate.
 
 Code and instructions: `experiments/README.md`. One command runs a full ladder on CPU or a CUDA GPU.
+
+The figures are drawn from `results/` by `python experiments/figures.py` (needs matplotlib).
 
 ## Limits
 
