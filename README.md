@@ -54,5 +54,5 @@ Niesprawdzone: Google Scholar, DBLP, ACM DL, OpenReview; arXiv 2608.11225; tekst
 
 ## Następne kroki
 
-1. Policzyć odległości między sąsiednimi poziomami kwantyzacji na małym modelu, żeby sprawdzić, czy przesłanka sorytu w ogóle zachodzi.
+1. Zrobione (3 grudnia 2026): odległości między poziomami kwantyzacji Qwen2.5-0.5B, zob. `notes/pairwise_distances_qwen05b.md`. Soryt nie zachodzi, drabina jest gwiazdą wokół fp16; nieprzechodniość występuje na ponad połowie zakresu ε i pochodzi od par rodzeństwa. Do powtórzenia na większym modelu z plikami poniżej 4 bitów na wagę i na tekście innym niż angielska Wikipedia.
 2. Wybrać formalizm i naszkicować definicje.
