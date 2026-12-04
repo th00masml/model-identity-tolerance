@@ -28,7 +28,7 @@ The ratio of the left side to the right side, over all non-base pairs:
 
 Three consequences follow.
 
-1. A test that accepts files within ε of the base bounds their mutual distance by about √2·ε, against 2ε from the triangle inequality. The observed worst case is 1.2 to 1.3 times ε, in every model, test set and measure.
+1. A test that accepts quantized files within ε of the base bounds their mutual distance by about √2·ε, against 2ε from the triangle inequality. The observed worst case is 1.2 to 1.3 times ε, in every model, test set and measure. Read the other way: to guarantee that any two accepted files are within δ of each other, the triangle inequality requires testing each against the base at δ/2, and here about δ/√2 (0.71·δ) was enough. The gain is a constant factor, 29% on the bound, and it is measured only for quantizations of one set of weights.
 2. The median below 1 means the errors are positively correlated. The correlation is strongest inside one quantization scheme: the minima (0.46 to 0.74) are pairs such as Q3_K_M and Q3_K_S, which are closer to each other than either is to the base.
 3. The distance matrix looks almost ultrametric, d(x, y) ≈ max(d(x, b), d(y, b)), because the Pythagorean sum is dominated by the larger term whenever the two distances differ.
 
@@ -42,7 +42,7 @@ The acceptance test as a function of ε (consequence 1), with bootstrap interval
 
 Smaller findings from the same data:
 
-- Equal accuracy hides disagreement. At 3B, f16 and Q4_0 both score 0.855 on ARC and answer differently on 8.5% of items. At 7B the effect is smaller: Q4_K_M scores 0.888 against 0.887 and differs on 3.0%.
+- Equal accuracy hides disagreement. At 3B, f16 and Q4_0 both score 0.855 on ARC and answer differently on 8.5% of items (200 items, so 17 answers). At 7B on 1000 items the effect is smaller: Q4_K_M scores 0.888 against 0.887 and differs on 3.0%.
 - The quality cliff depends on the scheme, not the bit count. At 3B, IQ3_M at 3.86 bits per weight is closer to the base (TV 0.178) than Q3_K_M at 4.12 bits (0.244).
 - A collapse of 3-bit K-quants on Polish text appeared at 3B (TV 0.56 for Q3_K_M) and did not replicate at 7B.
 
@@ -64,6 +64,7 @@ The figures are drawn from `results/` by `python experiments/figures.py` (needs 
 
 - One model family (Qwen2.5-Instruct), files from two publishers (Qwen for 0.5B, bartowski for 3B and 7B).
 - Only quantizations of one base. Fine-tunes and merges are not independent perturbations, and nothing here says the bound holds for them. Same-level files from different publishers were not compared either.
+- The result is about quantization schemes, not about implementations in general. The same file run on a different backend, hardware or runtime version is a different kind of perturbation, and its errors need not be independent of the quantization error or of each other. No pair in the data differs by runtime, so the √2 bound should not be carried over to "test every implementation against one reference" without measuring it. The check is cheap: run a few files under two runtimes and treat each file and runtime combination as its own vertex in the distance matrix.
 - 0.5B and 3B were run on CPU with llama-cpp-python 0.3.38, 7B on an RTX 4090 with 0.3.4. Comparisons are always within one runtime version.
 - The Pythagorean bound is an empirical regularity. No derivation is given, and total variation is not a Euclidean distance, so the bound is not a theorem.
 - Whether this regularity is already reported in the quantization literature was not checked.
